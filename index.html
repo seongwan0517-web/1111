@@ -7,7 +7,7 @@
 (function(){var t=null;try{t=localStorage.getItem('vit_theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f5f7':'#0e0e10'})();</script>
 <title>Vitamin v2.0 - 포인트 상점 &amp; 경매 시스템</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="style.css?v=43">
 </head>
 <body>
 <div class="app">
@@ -32,10 +32,10 @@
     <div class="tab active" onclick="stab('home',this)"><i><svg class="ic"><use href="#i-house"/></svg></i><span>홈</span></div><div class="tab" onclick="stab('shop',this)"><i><svg class="ic"><use href="#i-shopping-bag"/></svg></i><span>상점</span></div>
     <div class="tab" onclick="stab('auction',this)"><i><svg class="ic"><use href="#i-gavel"/></svg></i><span>경매</span></div><div class="tab" onclick="stab('seat',this)"><i><svg class="ic"><use href="#i-armchair"/></svg></i><span>자리</span></div>
     <div class="tab" onclick="stab('vocab',this)"><i><svg class="ic"><use href="#i-notebook-pen"/></svg></i><span data-s="단어">단어시험</span></div><div class="tab" onclick="stab('pre',this)"><i><svg class="ic"><use href="#i-graduation-cap"/></svg></i><span data-s="온쌤영어">함께온쌤(영어)</span></div>
-    <div class="tab" onclick="stab('premath',this)"><i><svg class="ic"><use href="#i-pi"/></svg></i><span data-s="온쌤수학">함께온쌤(수학)</span></div><div class="tab" onclick="stab('math',this)"><i><svg class="ic"><use href="#i-calculator"/></svg></i><span data-s="수학">수학시험</span></div><div class="tab" onclick="stab('history',this)"><i><svg class="ic"><use href="#i-receipt"/></svg></i><span>내역</span></div>
+    <div class="tab" onclick="stab('premath',this)"><i><svg class="ic"><use href="#i-pi"/></svg></i><span data-s="온쌤수학">함께온쌤(수학)</span></div><div class="tab" onclick="stab('math',this)"><i><svg class="ic"><use href="#i-calculator"/></svg></i><span data-s="수학">수학시험</span></div><div class="tab" onclick="stab('planner',this)"><i><svg class="ic"><use href="#i-calendar-check"/></svg></i><span data-s="플래너">함께온쌤 플래너</span></div><div class="tab" onclick="stab('history',this)"><i><svg class="ic"><use href="#i-receipt"/></svg></i><span>내역</span></div>
   </nav>
   <div class="panel active" id="s-home"></div><div class="panel" id="s-shop"></div><div class="panel" id="s-auction"></div>
-  <div class="panel" id="s-seat"></div><div class="panel" id="s-vocab"></div><div class="panel" id="s-pre"></div><div class="panel" id="s-premath"></div><div class="panel" id="s-math"></div><div class="panel" id="s-history"></div>
+  <div class="panel" id="s-seat"></div><div class="panel" id="s-vocab"></div><div class="panel" id="s-pre"></div><div class="panel" id="s-premath"></div><div class="panel" id="s-math"></div><div class="panel" id="s-planner"></div><div class="panel" id="s-history"></div>
 </div>
 
 <!-- 관리자 -->
@@ -47,7 +47,7 @@
     <div class="tab" onclick="atab('vocab',this)"><i><svg class="ic"><use href="#i-notebook-pen"/></svg></i><span data-s="단어">단어시험</span></div><div class="tab" onclick="atab('pre',this)"><i><svg class="ic"><use href="#i-graduation-cap"/></svg></i><span data-s="온쌤영어">함께온쌤(영어)</span></div>
     <div class="tab" onclick="atab('vocabscore',this)"><i><svg class="ic"><use href="#i-chart-column"/></svg></i><span data-s="단어성적">단어성적</span></div>
     <div class="tab" onclick="atab('premath',this)"><i><svg class="ic"><use href="#i-pi"/></svg></i><span data-s="온쌤수학">함께온쌤(수학)</span></div><div class="tab" onclick="atab('math',this)"><i><svg class="ic"><use href="#i-calculator"/></svg></i><span data-s="수학">수학시험</span></div><div class="tab" onclick="atab('mathscore',this)"><i><svg class="ic"><use href="#i-chart-line"/></svg></i><span data-s="수학성적">수학성적</span></div>
-    <div class="tab" onclick="atab('orders',this)"><i><svg class="ic"><use href="#i-package"/></svg></i><span>주문</span></div><div class="tab" onclick="atab('notice',this)"><i><svg class="ic"><use href="#i-megaphone"/></svg></i><span>공지</span></div>
+    <div class="tab" onclick="atab('orders',this)"><i><svg class="ic"><use href="#i-package"/></svg></i><span>주문</span></div><div class="tab" onclick="atab('notice',this)"><i><svg class="ic"><use href="#i-megaphone"/></svg></i><span>공지</span></div><div class="tab" onclick="atab('planner',this)"><i><svg class="ic"><use href="#i-calendar-check"/></svg></i><span data-s="플래너">플래너</span></div><div class="tab" onclick="atab('settings',this)"><i><svg class="ic"><use href="#i-settings"/></svg></i><span data-s="설정">메뉴 설정</span></div>
   </nav>
   <div class="panel active" id="a-students">
     <div id="migrateBox"></div>
@@ -105,6 +105,8 @@
     <div id="adminMathScoreList"></div>
     <div class="admin-section" style="margin-top:16px"><b>학생별 누적 성적</b><div id="adminMathScoreSummary"></div></div></div>
   <div class="panel" id="a-orders"><div id="orderList"></div></div>
+  <div class="panel" id="a-planner"><div id="adminPlanner"></div></div>
+  <div class="panel" id="a-settings"><div id="adminTabs"></div></div>
   <div class="panel" id="a-notice">
     <div class="admin-section"><b>공지 올리기</b><div style="height:10px"></div><div class="field"><input id="noticeText" placeholder="학생 홈 화면에 보여질 공지"></div>
       <button class="btn btn-primary btn-full" onclick="addNotice()">공지 등록</button></div><div id="noticeList"></div></div>
@@ -121,20 +123,21 @@
 <div class="modal-bg" id="noticeModal"><div class="nmodal"><div class="nh"><svg class="ic"><use href="#i-megaphone"/></svg> 공지사항</div><div id="noticeList2"></div><button class="btn btn-primary" onclick="closeNotice()">확인했어요</button></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=42"></script>
-<script src="vocab-data.js?v=42"></script>
-<script src="core.js?v=42"></script>
-<script src="icons.js?v=42"></script>
-<script src="ui.js?v=42"></script>
-<script src="auth.js?v=42"></script>
-<script src="student-home.js?v=42"></script>
-<script src="auction.js?v=42"></script>
-<script src="seat.js?v=42"></script>
-<script src="vocab.js?v=42"></script>
-<script src="math.js?v=42"></script>
-<script src="premath-data.js?v=42"></script>
-<script src="premath.js?v=42"></script>
-<script src="clean.js?v=42"></script>
-<script src="poll.js?v=42"></script>
-<script src="admin.js?v=42"></script>
+<script src="config.js?v=43"></script>
+<script src="vocab-data.js?v=43"></script>
+<script src="core.js?v=43"></script>
+<script src="icons.js?v=43"></script>
+<script src="ui.js?v=43"></script>
+<script src="auth.js?v=43"></script>
+<script src="student-home.js?v=43"></script>
+<script src="auction.js?v=43"></script>
+<script src="seat.js?v=43"></script>
+<script src="vocab.js?v=43"></script>
+<script src="math.js?v=43"></script>
+<script src="premath-data.js?v=43"></script>
+<script src="premath.js?v=43"></script>
+<script src="clean.js?v=43"></script>
+<script src="planner.js?v=43"></script>
+<script src="poll.js?v=43"></script>
+<script src="admin.js?v=43"></script>
 </body></html>

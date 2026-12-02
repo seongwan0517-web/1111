@@ -14,7 +14,7 @@ function uiNext(){
   const bg=document.createElement('div');bg.className='ui-bg';
   bg.innerHTML=`<div class="ui-dlg${danger||o.error?' danger':''}" role="dialog" aria-modal="true" aria-labelledby="uiTitle">
     <div class="ui-ic">${ic(icon)}</div><h3 id="uiTitle"></h3><p class="ui-body"></p>
-    ${o.kind==='form'?`<div class="ui-fields">${(o.fields||[]).map(f=>`<label class="field"><span>${esc(f.label)}</span><input data-id="${esc(f.id)}" type="${f.type||'text'}" placeholder="${esc(f.placeholder||'')}" autocomplete="off"></label>`).join('')}<div class="ui-err"></div></div>`:''}
+    ${o.kind==='form'?`<div class="ui-fields">${(o.fields||[]).map(f=>`<label class="field"><span>${esc(f.label)}</span><input data-id="${esc(f.id)}" type="${f.type||'text'}" placeholder="${esc(f.placeholder||'')}" value="${esc(f.value!=null?f.value:'')}" autocomplete="off"></label>`).join('')}<div class="ui-err"></div></div>`:''}
     <div class="ui-btns">${o.kind==='alert'?'':`<button class="btn btn-ghost" data-v="0">${esc(o.cancel||'취소')}</button>`}<button class="btn ${danger?'btn-dangerSolid':'btn-primary'}" data-v="1">${esc(o.ok||'확인')}</button></div></div>`;
   bg.querySelector('h3').textContent=title||'';const pb=bg.querySelector('.ui-body');if(body)pb.textContent=body;else pb.remove();
   const prevFocus=document.activeElement;
