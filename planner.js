@@ -31,9 +31,9 @@ async function pLoad(){try{PLAN=await api('planner/'+cu.id)||{}}catch(e){PLAN={}
 async function renderPlanner(){const el=$('s-planner');if(!el)return;if(PLAN===null){el.innerHTML='<div class="empty">플래너를 불러오는 중…</div>';await pLoad()}
   if(!planMonth){const p=kstParts();planMonth={y:p.y,m:p.m}}if(!planDate)planDate=kstKey();
   clearInterval(planTick);planTick=null;
-  if(planView==='day')renderPlanDay();else if(planView==='stats')renderPlanStats();else renderPlanCal()}
+  if(planView==='day')renderPlanDay();else if(planView==='week')renderPlanWeek();else if(planView==='stats')renderPlanStats();else renderPlanCal()}
 function pSeg(){const b=(v,icon,label)=>`<button role="tab" class="${planView===v?'on':''}" onclick="planGo('${v}')">${ic(icon)} ${label}</button>`;
-  return`<div class="pm-seg three" role="tablist">${b('cal','calendar-days','달력')}${b('day','notebook-pen',planDate===kstKey()?'오늘 플래너':keyLabel(planDate))}${b('stats','chart-column','통계')}</div>`}
+  return`<div class="pm-seg four" role="tablist">${b('cal','calendar-days','달력')}${b('day','notebook-pen',planDate===kstKey()?'오늘':keyLabel(planDate))}${b('week','calendar-check','주간 시간표')}${b('stats','chart-column','통계')}</div>`}
 function planGo(v,key){planView=v;if(key)planDate=key;renderPlanner();window.scrollTo(0,0)}
 
 /* 달력 */
@@ -66,6 +66,7 @@ function renderPlanDay(){const key=planDate,today=kstKey(),day=pDay(key),items=p
   if(carry)h+=`<div class="pm-hint" onclick="planCarry('${carry.k}')">${ic('skip-forward')} ${keyLabel(carry.k)}에 못 한 계획 <b>${carry.n}개</b>를 이 날로 가져올까요?${ic('chevron-right')}</div>`;
   if(!items.length&&prevItems.length&&!past)h+=`<div class="pm-hint" onclick="planCopyPrev()">${ic('copy')} 어제 계획 ${prevItems.length}개를 복사해서 시작할까요?${ic('chevron-right')}</div>`;
   /* 할 일 목록 */
+  h+=`<div class="auction-card sched-card"><div class="flex"><b>${ic('calendar-check')} 오늘 시간표</b><span class="small">블록을 누르면 수정 · 타이머로 공부한 시간은 초록 막대</span></div>${pSchedule([key],{day:true})}</div>`;
   h+=`<div class="pd-list">`+(items.length?items.map(it=>{const moved=!!it.movedTo,live=pLive(it),c=pColor(it.subj);
     return`<div class="pd-item${it.done?' done':''}${moved?' moved':''}" style="--c:${c}">
       <button class="pd-check" ${moved?'disabled':''} onclick="planToggle('${it.id}')" aria-label="완료">${it.done?ic('check'):''}</button>
@@ -79,11 +80,11 @@ function renderPlanDay(){const key=planDate,today=kstKey(),day=pDay(key),items=p
     <div class="pd-subjs" id="pdSubjs">${P_SUBJ.map(([n,c])=>`<button class="${n===pLastSubj?'on':''}" style="--c:${c}" onclick="planPickSubj(this,'${n}')">${n}</button>`).join('')}</div>
     <input type="hidden" id="pdSubj" value="${pLastSubj}"><div class="pd-form"><input class="inp" id="pdSubjEtc" placeholder="기타 과목 이름 (선택)" style="${pLastSubj==='기타'?'':'display:none'}">
     <input class="inp" id="pdUnit" placeholder="단원 (예: 이차방정식)"><input class="inp" id="pdTask" placeholder="할 일 (예: 개념 정리 + 문제 20개)" onkeydown="if(event.key==='Enter')planAdd()">
-    <label class="small">시작 시각 <input class="inp" type="time" id="pdStart"></label><label class="small">계획 시간(분) <input class="inp" type="number" id="pdPlan" value="60" min="0" step="10"></label></div>
+    <label class="small">시작 시각 <input class="inp" type="time" id="pdStart" value="${pNextStart(key)}"></label><label class="small">계획 시간(분) <input class="inp" type="number" id="pdPlan" value="60" min="0" step="10"></label></div>
     <div class="pd-quick">${[30,60,90,120].map(m=>`<button class="chip" onclick="$('pdPlan').value=${m}">${m}분</button>`).join('')}</div>
     <button class="btn btn-primary btn-full" onclick="planAdd()">${ic('plus')} 추가하기</button>`:''}</div>`;
   /* 타임테이블 */
-  h+=`<div class="auction-card"><div class="flex"><b>${ic('timer')} 타임테이블</b><span class="small">타이머로 공부한 시간이 10분 칸에 칠해져요</span></div>${pTimetable(key)}</div>`;
+  h+=`<div class="auction-card"><div class="flex"><b>${ic('timer')} 실제 공부 기록</b><span class="small">타이머로 공부한 시간이 10분 칸에 칠해져요</span></div>${pTimetable(key)}</div>`;
   /* 회고 · 코멘트 · 보상 */
   const canReward=isToday&&!day.rewarded&&s.n>=cfg.minItems;
   h+=`<div class="auction-card"><b>${ic('message-square')} 오늘의 회고</b><textarea class="inp pd-memo" id="pdMemo" rows="3" placeholder="오늘 잘한 점, 아쉬운 점, 내일 다짐을 한 줄로 적어 보세요">${esc(day.memo||'')}</textarea><button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="planMemo()">회고 저장</button>
@@ -202,3 +203,34 @@ function moveATab(i,k){const o=aTabDraft.order;[o[i],o[i+k]]=[o[i+k],o[i]];rende
 function toggleATab(id){if(id==='home')return;aTabDraft.hidden[id]=!aTabDraft.hidden[id];renderATabs()}
 async function saveATabs(){const hidden={};Object.entries(aTabDraft.hidden).forEach(([k,v])=>{if(v&&k!=='home')hidden[k]=true});
   if(!await dbUpdate({'pub/ui/tabs':{order:aTabDraft.order,hidden}}))return;await pull();aTabDraft=null;renderATabs();toast('학생 메뉴 설정을 저장했어요')}
+
+/* ───── 시간표 블록 (하루 · 주간) ───── */
+const hmToMin=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
+const minToHm=m=>pad2(Math.floor(m/60)%24)+':'+pad2(m%60);
+/* 다음 계획 시작 시각 = 가장 늦게 끝나는 계획 + 10분 (10분 단위), 없으면 19:00 */
+function pNextStart(key){let end=null;pItems(key).filter(x=>!x.movedTo).forEach(x=>{const s=hmToMin(x.start);if(s!=null)end=Math.max(end||0,s+(+x.plan||0))});
+  if(end==null)return'19:00';end=Math.ceil((end+10)/10)*10;return end>=24*60?'23:50':minToHm(end)}
+/* 겹치는 블록은 옆으로 나란히 */
+function pLanes(blocks){blocks.sort((a,b)=>a.s-b.s||b.e-a.e);const lanes=[];blocks.forEach(b=>{let i=lanes.findIndex(end=>end<=b.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=b.e;b.lane=i});
+  blocks.forEach(b=>{b.lanes=Math.max(...blocks.filter(o=>o.s<b.e&&o.e>b.s).map(o=>o.lane))+1});return blocks}
+function pSchedule(keys,opt){opt=opt||{};const cols=keys.map(k=>{const its=pItems(k).filter(x=>!x.movedTo);
+    const bl=its.filter(x=>hmToMin(x.start)!=null).map(x=>{const s=hmToMin(x.start),e=s+Math.max(10,+x.plan||0);return{it:x,s,e}});return{k,bl:pLanes(bl),loose:its.filter(x=>hmToMin(x.start)==null)}});
+  const all=cols.flatMap(c=>c.bl);if(!all.length&&opt.day)return'<div class="empty">시작 시각을 넣어 계획을 추가하면 여기에 시간표처럼 블록으로 보여요.</div>'+pLoose(cols[0]);
+  let h0=all.length?Math.floor(Math.min(...all.map(b=>b.s))/60):17,h1=all.length?Math.ceil(Math.max(...all.map(b=>b.e))/60):22;if(h1-h0<3)h1=Math.min(24,h0+3);
+  const PX=opt.day?1.25:0.85,H=(h1-h0)*60*PX,today=kstKey();
+  const axis=`<div class="sc-axis" style="height:${H}px">${Array.from({length:h1-h0+1},(_,i)=>`<span style="top:${i*60*PX}px">${h0+i}:00</span>`).join('')}</div>`;
+  const lines=Array.from({length:h1-h0},(_,i)=>`<i style="top:${i*60*PX}px"></i>`).join('');
+  const colHTML=cols.map(c=>{const blocks=c.bl.map(b=>{const it=b.it,col=pColor(it.subj),top=(b.s-h0*60)*PX,ht=Math.max(22,(b.e-b.s)*PX-2),w=100/b.lanes,act=pMin(pLive(it)),pct=Math.min(100,act/Math.max(1,+it.plan||1)*100);
+      return`<button class="sc-blk${it.done?' done':''}${ht<44?' tiny':''}" style="top:${top}px;height:${ht}px;left:calc(${b.lane*w}% + 2px);width:calc(${w}% - 4px);--c:${col}" onclick="${opt.day?`planEdit('${it.id}')`:`planGo('day','${c.k}')`}" title="${esc(minToHm(b.s)+'~'+minToHm(b.e)+' '+(it.subj||'')+' '+(it.unit||'')+' '+(it.task||''))}">
+        <span class="sc-time">${minToHm(b.s)}~${minToHm(b.e)} <em>(${b.e-b.s}분)</em></span><b class="sc-subj">${it.done?'✓ ':''}${esc(it.subj||'기타')}</b>${ht>=60?`<span class="sc-task">${esc(it.unit||'')}${it.unit&&it.task?' · ':''}${esc(it.task||'')}</span>`:''}${act?`<span class="sc-act"><i style="width:${pct}%"></i></span>`:''}</button>`}).join('');
+    return`<div class="sc-col${c.k===today?' today':''}" style="height:${H}px">${lines}${blocks}</div>`}).join('');
+  const head=keys.length>1?`<div class="sc-head"><span></span>${cols.map(c=>{const s=pSum(c.k);return`<button class="${c.k===today?'today':''}" onclick="planGo('day','${c.k}')"><b>${keyLabel(c.k)}</b><small>${s.n?s.done+'/'+s.n+' · '+fmtShort(s.min):'계획 없음'}</small></button>`}).join('')}</div>`:'';
+  return`<div class="sc-wrap${keys.length>1?' week':''}">${head}<div class="sc-body" style="--cols:${keys.length}">${axis}${colHTML}</div></div>`+(opt.day?pLoose(cols[0]):'')}
+function pLoose(c){return c&&c.loose.length?`<div class="sc-loose"><small>시간 미정</small>${c.loose.map(it=>`<button style="--c:${pColor(it.subj)}" onclick="planEdit('${it.id}')">${esc(it.subj||'기타')} · ${esc(it.task||it.unit||'')} (${+it.plan||0}분)</button>`).join('')}</div>`:''}
+/* 주간 시간표 (월~일) */
+function renderPlanWeek(){const k=planDate,w=keyWeek(k),mon=pKeyAdd(k,-((w+6)%7)),keys=Array.from({length:7},(_,i)=>pKeyAdd(mon,i));
+  let tot=0,done=0,n=0,plan=0;keys.forEach(x=>{const s=pSum(x);tot+=s.min;done+=s.done;n+=s.n;plan+=s.plan});
+  $('s-planner').innerHTML=pSeg()+`<div class="auction-card"><div class="flex"><button class="btn btn-ghost btn-sm" onclick="planDate=pKeyAdd(planDate,-7);renderPlanWeek()">${ic('chevron-left')}</button>
+    <div class="ac-title">${keyLabel(keys[0])} ~ ${keyLabel(keys[6])}</div><button class="btn btn-ghost btn-sm" onclick="planDate=pKeyAdd(planDate,7);renderPlanWeek()">${ic('chevron-right')}</button></div>
+    <div class="pm-sum"><div><small>계획</small><b>${fmtShort(plan)}</b></div><div><small>실제 공부</small><b class="green">${fmtShort(tot)}</b></div><div><small>완료</small><b>${done}/${n}</b></div><div><small>완료율</small><b>${n?Math.round(done/n*100):0}%</b></div></div>
+    <div class="small" style="margin:4px 0 8px">날짜나 블록을 누르면 그날 플래너로 가요.</div>${pSchedule(keys,{})}</div>`}
