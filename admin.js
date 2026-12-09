@@ -1,7 +1,7 @@
 /* 관리자: 학생·포인트·상점·주문·공지 */
-function renderAdmin(){renderMigrate();renderAClean();ensureCleanDays().then(renderAClean);renderStudents();renderAShop();renderAAuc();renderASeat();renderAVocab();renderAVScore();renderAMath();renderAMScore();renderAPreMath();renderOrders();renderNotices()}
+function renderAdmin(){renderMigrate();renderARemedial();renderAClean();ensureCleanDays().then(renderAClean);renderStudents();renderAShop();renderAAuc();renderASeat();renderAVocab();renderAVScore();renderAMath();renderAMScore();renderAPreMath();renderOrders();renderNotices()}
 function atab(id,el){document.querySelectorAll('#adminMain .tab,#adminMain .panel').forEach(e=>e.classList.remove('active'));el.classList.add('active');$('a-'+id).classList.add('active');
-  if(id==='vocabscore')renderAVScore();if(id==='seat')renderASeat();
+  if(id==='students')pull().then(renderARemedial);if(id==='vocabscore')renderAVScore();if(id==='seat')renderASeat();
   if(id==='math'&&!mathEdit)pull().then(renderAMath);if(id==='mathscore')pull().then(renderAMScore);if(id==='premath')pull().then(renderAPreMath);if(id==='auction')pull().then(()=>{renderAClean();renderAAuc()});if(id==='planner')pull().then(renderAPlanner);if(id==='settings'){aTabDraft=null;pull().then(renderATabs)}window.scrollTo(0,0)}
 const BAD_KEY=/[.#$\[\]\/]/;
 const uidOf=sid=>Object.keys(DATA.uids||{}).find(u=>DATA.uids[u]===sid);

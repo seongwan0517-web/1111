@@ -82,6 +82,7 @@ function renderHome(){const s=getMe();$('studentPoints').textContent=s.points;
   const top=rank.slice(0,5),mx=Math.max(1,rank[0].points),rkRow=(x,i)=>`<div class="rank${x.id===s.id?' me':''}"><b>${i+1}</b><span class="rn">${esc(x.name)}${x.id===s.id?' (나)':''}</span><div class="hb"><i style="width:${Math.max(3,Math.max(0,x.points)/mx*100)}%"></i></div><span>${x.points.toLocaleString()}P</span></div>`;
   const lg=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
   $('s-home').innerHTML=`${noticeSection()}
+  ${remCard(s)}
   <div class="banner"><div class="small" style="color:#ffb3b8">${esc(s.name)}님의 포인트${seat?' · 내 자리 '+seat.n+'번':''}</div><div class="point">${s.points.toLocaleString()}P</div>
     <div class="flex" style="margin-top:12px"><span style="font-size:13px">전체 ${rk}위 / ${n}명</span><button class="btn ${checked?'btn-ghost':'btn-primary'} btn-sm" ${checked?'disabled':''} onclick="checkIn()">${checked?'오늘 출석 완료':'출석체크 +'+CHECKIN_POINTS+'P'}</button></div></div>
   ${cleanCard(s)}

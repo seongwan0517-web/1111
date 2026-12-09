@@ -589,3 +589,22 @@ body{background:var(--bg);color:var(--t);-webkit-font-smoothing:antialiased}
 .sc-loose button{border:1px dashed var(--c);background:transparent;color:var(--t);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 .sc-wrap{overflow-y:hidden;padding-bottom:10px}
 .sc-axis span:last-child{transform:translateY(-100%)}
+
+/* 보충학습 */
+.rem-card{margin-top:14px;border:1px solid rgba(229,50,62,.45);background:var(--redbg)}
+.rem-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--red2)}
+.rem-h .small{color:var(--t2)}
+.rem-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rem-btn{background:var(--red);color:#fff;border:0;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.rem-btn:hover{filter:brightness(1.1)}
+.rem-row{border-top:1px solid var(--b);padding:10px 0}
+.rem-nm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.rem-items{display:flex;flex-direction:column;gap:6px}
+.rem-it{display:flex;align-items:center;gap:8px;padding:6px 0}
+.rem-lb{flex:1;min-width:0}
+.rem-lb small{color:var(--t3);margin-left:4px}
+.rem-tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.rem-tag.en{background:rgba(96,165,250,.16);color:#60a5fa}
+.rem-tag.ma{background:var(--orangebg);color:var(--orange)}
+.rem-log{margin-top:10px;border-top:1px solid var(--b);padding-top:8px}
+.rem-log summary{cursor:pointer;color:var(--t2);font-size:14px}
